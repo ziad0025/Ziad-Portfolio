@@ -1,27 +1,4 @@
-// انيميشن الكلمه اللي بتتمسح
-const typed = new Typed('#changing-text', {
-  strings: ['Back-End Developer','Graphic Designer' , 'Computer Science Student'], // الكلمات اللي هتتبدل
-  typeSpeed: 60,    // سرعة الكتابة (بالملي ثانية)
-  backSpeed: 40,    // سرعة المسح
-  loop: true        // يفضل يعيد ويزيد للأبد
-});
-// تشغيل مكتبة الأنيميشن باحترافية
-AOS.init({
-    duration: 2000, 
-    once: true,     
-});
-const menubtn = document.querySelector("#menu-btn");
-const listnav = document.querySelector("#list");
-const closeMenu = document.querySelector("#closeMenu");
-
-menubtn.addEventListener("click",()=>{
-
-    listnav.classList.toggle("translate-x-full");
-});
-closeMenu.addEventListener("click" , ()=>{
-    listnav.classList.toggle("translate-x-full");
-});
-// بيانات الكروت
+// ========== بيانات المشاريع (عدل أو ضيف من هنا) ==========
 const projects = [
       
     {title: "KoraSpot",
@@ -127,66 +104,131 @@ const projects = [
 
 
 ];
-const codeContainer = document.querySelector("#code-projects");
-const designContainer = document.querySelector("#design-projects");
-projects.forEach(project => {
-    const tagsHTML = project.tags.map(tag => 
-        `<span class="text-[11px] font-mono font-semibold bg-slate-950 px-2.5 py-1 rounded-full text-cyan-400 border border-cyan-500/10">${tag}</span>`
-    ).join(' ');
 
-    if (project.type === 'code') {
-        // كارت البرمجة الأصلي كما هو
-        const codeCardHtml = `
-            <div class="group bg-slate-900/40 backdrop-blur-md border border-slate-800/60 rounded-2xl overflow-hidden shadow-xl transition-all duration-300 hover:border-cyan-500/30 hover:-translate-y-2 flex flex-col">
-                <div class="relative overflow-hidden aspect-video bg-slate-950 border-b border-slate-800/50">
-                    <img src="${project.image}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="${project.title}" />
-                </div>
-                <div class="p-6 flex flex-col flex-grow justify-between">
-                    <div>
-                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">${project.title}</h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-4">${project.description}</p>
-                    </div>
-                    <div>
-                        <div class="flex flex-wrap gap-2 mb-6">${tagsHTML}</div>
-                        <div class="flex items-center justify-between border-t border-slate-800/60 pt-4">
-                            ${project.liveLink && project.liveLink !== '#' ? `<a href="${project.liveLink}" target="_blank" class="text-sm font-semibold text-cyan-400 flex items-center gap-1.5 hover:underline">Live Demo ↗</a>` : `<span class="text-sm text-slate-500">Demo Soon</span>`}
-                            ${project.codeLink && project.codeLink !== '#' ? `<a href="${project.codeLink}" target="_blank" class="text-sm font-medium text-slate-400 flex items-center gap-1.5 hover:text-white transition-colors">Code</a>` : `<span class="text-sm text-slate-500">—</span>`}
-                        </div>
-                    </div>
-                </div>
-            </div>`;
-        codeContainer.innerHTML += codeCardHtml;
+/* ========== Projects ========== */
+// نسخة مصغرة وخفيفة من كل صورة (الأصلية بتفتح لما تضغط على التصميم)
+const thumbs = {
+  "Photo/koraspot.png": "koraspot",
+  "Photo/Menu L'Étoile.png": "menu",
+  "Photo/portfolio image.png": "portfolio",
+  "Photo/image loan .png": "leon",
+  "Photo/x-watch image .png": "xwatch",
+  "Photo/graphics/orange juice.png": "orange",
+  "Photo/graphics/teacher.png": "teacher",
+  "Photo/graphics/coffe-design.png": "coffee",
+  "Photo/graphics/Artboard 1.jpg": "art1",
+  "Photo/graphics/Artboard 2.jpg": "art2",
+  "Photo/graphics/Artboard 3.jpg": "art3",
+  "Photo/graphics/Artboard 4.jpg": "art4",
+  "Photo/graphics/frist.jpg": "first",
+  "Photo/graphics/sec.jpg": "sec"
+};
+const thumb = src => thumbs[src] ? `assets/img/${thumbs[src]}.webp` : encodeURI(src);
+// مقاسات الصور المصغرة: بتحجز مكانها قبل التحميل عشان الصفحة متتحركش
+const sizes = {"xwatch": [1400, 1050], "art3": [1120, 1400], "orange": [1400, 1050], "coffee": [1400, 1050], "leon": [1400, 1050], "sec": [1050, 1400], "menu": [1400, 1050], "koraspot": [1400, 1050], "first": [1400, 787], "art2": [1120, 1400], "portfolio": [1400, 1050], "art1": [1120, 1400], "teacher": [1400, 1400], "art4": [1120, 1400]};
+const dims = src => { const [w, h] = sizes[thumbs[src]] || [4, 5]; return `width="${w}" height="${h}"`; };
+const tags = list => `<ul class="tags">${list.map(t => `<li>${t}</li>`).join('')}</ul>`;
+const external = 'target="_blank" rel="noopener"';
 
-    } else {
-        // كارت الجرافيك الجديد: يركز على الصورة بالكامل وبدون وصف
-        const designCardHtml = `
-            <div class="group bg-slate-900/40 backdrop-blur-md border border-slate-800/60 rounded-2xl overflow-hidden shadow-xl transition-all duration-300 hover:border-cyan-500/50 hover:-translate-y-2 flex flex-col">
-                <!-- استخدام aspect-square أو h-80 مع object-contain لإظهار الصورة كاملة بدون قص -->
-                <div class="relative overflow-hidden h-80 bg-slate-950/80 p-2 flex items-center justify-center cursor-pointer" onclick="openLightbox('${project.image}')">
-                    <img src="${project.image}" class="max-h-full w-auto object-contain transition-transform duration-500 group-hover:scale-105" alt="${project.title}" />
-                    
-                    <!-- طبقة شفافة تظهر عند الـ Hover تشجع على الضغط لرؤية التصميم مكبّر -->
-                    <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2 text-white">
-                        <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">View Full Art</span>
-                    </div>
-                </div>
-                
-                <div class="p-4 bg-slate-900/80 flex items-center justify-between border-t border-slate-800/60">
-                    <h3 class="text-base font-bold text-white group-hover:text-cyan-400 transition-colors">${project.title}</h3>
-                    <div class="flex flex-wrap gap-1">${tagsHTML}</div>
-                </div>
-            </div>`;
-        designContainer.innerHTML += designCardHtml;
-    }
+document.querySelector('#code-projects').innerHTML = projects.filter(p => p.type === 'code').map((p, i) => `
+  <article class="project" style="--i:${i}">
+    <div class="file">
+      <div class="file-tab"><b>0${i + 1}</b>${p.title}</div>
+      <div class="file-body">
+        <a class="shot" href="${p.liveLink}" ${external} tabindex="-1" aria-hidden="true"><img src="${thumb(p.image)}" alt=""></a>
+        <div class="file-info">
+          <h4>${p.title}</h4>
+          <p>${p.description}</p>
+          ${tags(p.tags)}
+          <div class="project-links">
+            <a href="${p.liveLink}" ${external}>Live Demo ↗</a>
+            <a href="${p.codeLink}" ${external}>Code</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>`).join('');
+
+document.querySelector('#design-projects').innerHTML = projects.filter(p => p.type === 'design').map(p => `
+  <button type="button" data-full="${encodeURI(p.image)}">
+    <img src="${thumb(p.image)}" ${dims(p.image)} alt="${p.title}">
+    <span>${p.title}<small>${p.tags.join(' · ')}</small></span>
+  </button>`).join('');
+
+/* ========== Lightbox ========== */
+const lightbox = document.querySelector('#lightbox');
+document.querySelector('#design-projects').addEventListener('click', e => {
+  const card = e.target.closest('button');
+  if (!card) return;
+  lightbox.querySelector('img').src = card.dataset.full;
+  lightbox.showModal();
 });
-function openLightbox(imageSrc) {
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    lightboxImg.src = imageSrc;
-    lightbox.classList.remove('hidden');
+lightbox.addEventListener('click', () => lightbox.close());
+
+/* ========== Mobile menu ========== */
+const burger = document.querySelector('#burger');
+const links = document.querySelector('#links');
+function setMenu(open) {
+  links.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', open);
+  burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+burger.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+links.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+/* ========== Nav background + active section ========== */
+const nav = document.querySelector('#nav');
+const sections = [...document.querySelectorAll('main section')];
+function onScroll() {
+  nav.classList.toggle('scrolled', scrollY > 30);
+  const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  const current = atEnd ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top < innerHeight * 0.4).at(-1);
+  links.querySelectorAll('a').forEach(a => a.classList.toggle('active', a.hash === `#${current?.id}`));
+}
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+/* ========== Scroll reveal ========== */
+const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  entry.target.classList.add('in');
+  observer.unobserve(entry.target);
+}), { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+
+/* ========== Hero mouse parallax (ديسكتوب بس) ========== */
+if (matchMedia('(pointer: fine) and (min-width: 761px)').matches) {
+  const hero = document.querySelector('.hero');
+  const layers = hero.querySelectorAll('[data-depth]');
+  const move = (x, y) => layers.forEach(layer => {
+    layer.style.transition = 'translate .5s ease-out';
+    layer.style.setProperty('--x', `${x * layer.dataset.depth}px`);
+    layer.style.setProperty('--y', `${y * layer.dataset.depth / 2}px`);
+  });
+  // الصورة مبتتحركش رأسيًا عشان متبانش فجوة تحتها
+  hero.addEventListener('pointermove', e => {
+    const box = hero.getBoundingClientRect();
+    move((e.clientX - box.left) / box.width * 2 - 1, (e.clientY - box.top) / box.height * 2 - 1);
+    hero.querySelector('.hero-portrait').style.setProperty('--y', '0px');
+  });
+  hero.addEventListener('pointerleave', () => move(0, 0));
 }
 
-function closeLightbox() {
-    document.getElementById('lightbox').classList.add('hidden');
+/* ========== Typing effect (بدل typed.js) ========== */
+{
+  const roles = ['Back-End Developer', 'Graphic Designer', 'Computer Science Student'];
+  const el = document.querySelector('#role');
+  let i = 0, length = roles[0].length, deleting = true;
+  setTimeout(function start() {
+    length -= deleting ? 1 : -1;
+    el.textContent = roles[i].slice(0, length) || '\u00a0';
+    if (deleting && length === 0) { deleting = false; i = (i + 1) % roles.length; }
+    else if (!deleting && length === roles[i].length) { deleting = true; return setTimeout(start, 2200); }
+    setTimeout(start, deleting ? 40 : 60);
+  }, 2600);
 }
 
+document.querySelector('#year').textContent = new Date().getFullYear();
